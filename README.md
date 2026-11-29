@@ -1,29 +1,33 @@
-# Welcome to your Lovable project
+# Boleiros
 
-This project was built with [Lovable](https://lovable.dev).
+Rede social esportiva para jogadores de **futebol e futsal amador**. Construa seu perfil de atleta, registre suas partidas (gols, assistências, cartões, notas e MVPs), compartilhe lances no feed e gere sua carta oficial interativa.
 
-## Build with Lovable
+## Tecnologias
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- **React 19** + **TypeScript** + **Vite 8**
+- **TanStack Start / TanStack Router / TanStack Query**
+- **Tailwind CSS v4** + **Radix UI**
+- **Supabase** (Postgres, Auth, Storage)
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Como executar localmente
 
-## Development
+1. Instale as dependências:
+   ```bash
+   npm install --legacy-peer-deps
+   ```
+2. Copie `.env.example` para `.env` e preencha com as credenciais do seu projeto Supabase:
+   ```bash
+   cp .env.example .env
+   ```
+3. Aplique as migrations em `supabase/migrations/` no SQL Editor do seu projeto Supabase.
+4. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Scripts disponíveis
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+- `npm run dev` — servidor de desenvolvimento
+- `npm run build` — build de produção (Client + SSR)
+- `npm run preview` — pré-visualização do build de produção
+- `npm run lint` — verificação ESLint

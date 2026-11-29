@@ -1,15 +1,19 @@
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
-import { Loader2, Share2 } from "lucide-react";
+import { Award, Download, Loader2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { TiltCard3D } from "@/components/TiltCard3D";
 import { Button } from "@/components/ui/button";
+import { formatPositionShort } from "@/lib/db";
+import { useSignedUrl } from "@/lib/media";
 
 type ShareablePlayerCardProps = {
   fullName: string;
   username?: string;
   avatarUrl?: string | null;
   position?: string | null;
+  shirtNumber?: number | null;
   city?: string | null;
   state?: string | null;
   overall?: number;
@@ -24,6 +28,7 @@ export function ShareablePlayerCard({
   username,
   avatarUrl,
   position,
+  shirtNumber,
   city,
   state,
   overall = 70,
@@ -33,6 +38,8 @@ export function ShareablePlayerCard({
   mvps = 0,
 }: ShareablePlayerCardProps) {
   const location = [city, state].filter(Boolean).join(" • ");
+  const { data: resolvedAvatar } = useSignedUrl(avatarUrl);
+  const shortPos = formatPositionShort(position);
 
   const cardRef = useRef<HTMLDivElement>(null);
   const [sharing, setSharing] = useState(false);
@@ -50,141 +57,150 @@ export function ShareablePlayerCard({
 
       const response = await fetch(dataUrl);
       const blob = await response.blob();
+      const fileName = `${username || "jogador"}-boleiros.png`;
 
-      const file = new File(
-        [blob],
-        `${username || "jogador"}-boleiros.png`,
-        {
-          type: "image/png",
-        }
-      );
+      const file = new File([blob], fileName, { type: "image/png" });
 
-      if (
-        navigator.share &&
-        navigator.canShare?.({
-          files: [file],
-        })
-      ) {
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: "Meu Card do Boleiros",
-          text: `Confira meu card no Boleiros!`,
+          title: `${fullName} — Boleiros`,
+          text: `Confira minha carta oficial no Boleiros!`,
           files: [file],
         });
-
         return;
       }
 
       const link = document.createElement("a");
       link.href = dataUrl;
-      link.download = `${username || "jogador"}-boleiros.png`;
+      link.download = fileName;
       link.click();
 
-      toast.success("Card baixado com sucesso!");
+      toast.success("Carta oficial salva com sucesso!");
     } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
       console.error(error);
-      toast.error("Não foi possível compartilhar o card.");
+      toast.error("Não foi possível gerar a carta do jogador.");
     } finally {
       setSharing(false);
     }
   }
 
   return (
-    <div className="flex justify-center p-4">
-      <div className="w-full max-w-[420px]">
-        <div
-          ref={cardRef}
-          id="shareable-player-card"
-          className="relative aspect-[4/5] overflow-hidden rounded-[32px] border border-yellow-400/40 bg-gradient-to-b from-zinc-800 via-zinc-950 to-black text-white shadow-2xl"
+    <div className="flex justify-center px-4 py-2">
+      <div className="w-full max-w-[390px]">
+        <TiltCard3D
+          disabled={sharing}
+          maxTilt={8}
+          className="animate-lead rounded-2xl"
         >
-          <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-yellow-400/20 blur-3xl" />
+          <div
+            ref={cardRef}
+            id="shareable-player-card"
+            className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-emerald-400/30 bg-[#0d1210] text-white"
+          >
+            {/* Moldura editorial sutil */}
+            <div className="pointer-events-none absolute inset-3 rounded-xl border border-white/[0.07]" />
 
-          <div className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl" />
+            <div className="relative z-10 flex h-full flex-col p-6">
+              <header className="flex items-start justify-between">
+                <div>
+                  <p className="font-display text-lg font-extrabold uppercase tracking-[0.18em] text-emerald-400">
+                    Boleiros<span className="text-white">.</span>
+                  </p>
+                  <p className="text-[11px] font-medium text-zinc-400">
+                    Carta Oficial do Atleta
+                  </p>
+                </div>
 
-          <div className="relative z-10 flex h-full flex-col p-6">
-            <header className="flex items-start justify-between">
-              <div>
-                <p className="text-sm font-black uppercase tracking-[0.25em] text-yellow-400">
-                  Boleiros
-                </p>
+                <div className="rounded-xl bg-emerald-400 px-3 py-1.5 text-center text-[#091510]">
+                  <p className="font-display text-4xl font-extrabold leading-none tabular-nums">
+                    {overall}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-extrabold uppercase tracking-widest">
+                    {shortPos}
+                    {shirtNumber ? ` • #${shirtNumber}` : ""}
+                  </p>
+                </div>
+              </header>
 
-                <p className="mt-1 text-xs text-zinc-400">
-                  Carta oficial do jogador
-                </p>
+              <div className="mt-4 flex flex-1 items-center justify-center">
+                <div className="relative">
+                  {resolvedAvatar ? (
+                    <img
+                      src={resolvedAvatar}
+                      alt={fullName}
+                      crossOrigin="anonymous"
+                      className="relative h-40 w-40 rounded-full border-2 border-emerald-400/70 object-cover sm:h-44 sm:w-44"
+                    />
+                  ) : (
+                    <div className="relative grid h-40 w-40 place-items-center rounded-full border-2 border-emerald-400/70 bg-[#141c19] font-display text-6xl font-extrabold text-emerald-400 sm:h-44 sm:w-44">
+                      {fullName.trim().charAt(0).toUpperCase() || "B"}
+                    </div>
+                  )}
+
+                  {mvps > 0 && (
+                    <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-md border border-amber-300/40 bg-[#0d1210] px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                      <Award className="h-3.5 w-3.5" />
+                      {mvps}x MVP
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className="text-right">
-                <p className="text-5xl font-black leading-none text-yellow-400">
-                  {overall}
-                </p>
-
-                <p className="mt-1 text-xs font-bold uppercase tracking-wider text-zinc-300">
-                  {position || "JOG"}
-                </p>
-              </div>
-            </header>
-
-            <div className="mt-5 flex flex-1 items-center justify-center">
-              <div className="relative">
-                <div className="absolute inset-0 scale-110 rounded-full bg-yellow-400/20 blur-2xl" />
-
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={fullName}
-                    crossOrigin="anonymous"
-                    className="relative h-48 w-48 rounded-full border-4 border-yellow-400 object-cover shadow-xl"
-                  />
-                ) : (
-                  <div className="relative grid h-48 w-48 place-items-center rounded-full border-4 border-yellow-400 bg-zinc-800 text-6xl font-black text-yellow-400 shadow-xl">
-                    {fullName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <section className="text-center">
-              <h2 className="truncate text-2xl font-black uppercase">
+            <section className="mt-3 text-center">
+              <h2 className="truncate font-display text-2xl font-black uppercase tracking-tight">
                 {fullName}
               </h2>
 
               {username && (
-                <p className="mt-1 text-sm text-yellow-400">@{username}</p>
+                <p className="mt-0.5 text-sm font-semibold text-emerald-400">
+                  @{username}
+                </p>
               )}
 
               {location && (
-                <p className="mt-1 text-sm text-zinc-400">{location}</p>
+                <p className="mt-0.5 text-xs text-zinc-400">{location}</p>
               )}
             </section>
 
-            <section className="mt-5 grid grid-cols-4 gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur">
+            <section className="mt-4 grid grid-cols-4 gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur">
               <PlayerStat label="Jogos" value={matches} />
-              <PlayerStat label="Gols" value={goals} />
+              <PlayerStat label="Gols" value={goals} highlight />
               <PlayerStat label="Assist." value={assists} />
-              <PlayerStat label="MVPs" value={mvps} />
+              <PlayerStat label="MVPs" value={mvps} gold />
             </section>
 
-            <footer className="mt-4 flex items-center justify-between text-[10px] uppercase tracking-widest text-zinc-500">
-              <span>Mostre seu futebol</span>
+            <footer className="mt-3.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+              <span>Futebol &amp; Futsal</span>
               <span>boleiros.app</span>
             </footer>
           </div>
-        </div>
+          </div>
+        </TiltCard3D>
 
         <Button
           type="button"
+          variant="hero"
+          size="xl"
           className="mt-4 w-full"
-          onClick={handleShareCard}
+          onClick={() => void handleShareCard()}
           disabled={sharing}
         >
           {sharing ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Gerando card...
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Gerando imagem...
             </>
           ) : (
             <>
-              <Share2 className="mr-2 h-4 w-4" />
-              Compartilhar Card
+              {typeof navigator !== "undefined" && "share" in navigator ? (
+                <Share2 className="h-4 w-4" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Compartilhar ou baixar carta
             </>
           )}
         </Button>
@@ -196,15 +212,28 @@ export function ShareablePlayerCard({
 function PlayerStat({
   label,
   value,
+  highlight,
+  gold,
 }: {
   label: string;
   value: number;
+  highlight?: boolean;
+  gold?: boolean;
 }) {
   return (
     <div className="text-center">
-      <p className="text-xl font-black text-yellow-400">{value}</p>
-
-      <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-zinc-400">
+      <p
+        className={`font-display text-xl font-black tabular-nums ${
+          gold
+            ? "text-amber-300"
+            : highlight
+              ? "text-emerald-400"
+              : "text-white"
+        }`}
+      >
+        {value}
+      </p>
+      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-zinc-400">
         {label}
       </p>
     </div>

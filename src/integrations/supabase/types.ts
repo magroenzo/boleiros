@@ -325,7 +325,9 @@ export type Database = {
           full_name: string
           height_cm: number | null
           id: string
+          nickname: string | null
           position: string | null
+          shirt_number: number | null
           team_id: string | null
           titles: number
           username: string
@@ -342,7 +344,9 @@ export type Database = {
           full_name?: string
           height_cm?: number | null
           id: string
+          nickname?: string | null
           position?: string | null
+          shirt_number?: number | null
           team_id?: string | null
           titles?: number
           username: string
@@ -359,7 +363,9 @@ export type Database = {
           full_name?: string
           height_cm?: number | null
           id?: string
+          nickname?: string | null
           position?: string | null
+          shirt_number?: number | null
           team_id?: string | null
           titles?: number
           username?: string

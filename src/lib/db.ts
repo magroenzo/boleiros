@@ -15,6 +15,8 @@ export type Profile = {
   bio: string | null;
   titles: number;
   verified: boolean;
+  nickname?: string | null;
+  shirt_number?: number | null;
 };
 
 export type Team = {
@@ -665,3 +667,211 @@ function safeNumber(value: unknown): number {
 
   return Math.max(0, value);
 }
+
+export async function deleteMatch(params: {
+  matchId: string;
+  playerId: string;
+}): Promise<void> {
+  const { matchId, playerId } = params;
+  if (!matchId || !playerId) {
+    throw new Error("Não foi possível identificar a partida.");
+  }
+
+  const { error } = await supabase
+    .from("matches")
+    .delete()
+    .eq("id", matchId)
+    .eq("player_id", playerId);
+
+  if (error) {
+    throw error;
+  }
+}
+
+export async function updateMatch(params: {
+  matchId: string;
+  playerId: string;
+  opponent: string;
+  match_date: string;
+  location: string | null;
+  result: string | null;
+  goals: number;
+  assists: number;
+  yellow_cards: number;
+  red_cards: number;
+  mvp: boolean;
+  rating: number | null;
+}): Promise<void> {
+  const { matchId, playerId, ...rest } = params;
+  if (!matchId || !playerId) {
+    throw new Error("Não foi possível identificar a partida.");
+  }
+
+  const { error } = await supabase
+    .from("matches")
+    .update({
+      opponent: rest.opponent.trim(),
+      match_date: rest.match_date,
+      location: rest.location?.trim() || null,
+      result: rest.result?.trim() || null,
+      goals: Math.max(0, Math.min(50, Math.trunc(rest.goals))),
+      assists: Math.max(0, Math.min(50, Math.trunc(rest.assists))),
+      yellow_cards: Math.max(0, Math.min(2, Math.trunc(rest.yellow_cards))),
+      red_cards: Math.max(0, Math.min(1, Math.trunc(rest.red_cards))),
+      mvp: rest.mvp,
+      rating:
+        rest.rating !== null
+          ? Math.max(0, Math.min(10, Number(rest.rating)))
+          : null,
+    })
+    .eq("id", matchId)
+    .eq("player_id", playerId);
+
+  if (error) throw error;
+}
+
+export async function fetchTeams(): Promise<Team[]> {
+  const { data, error } = await supabase
+    .from("teams")
+    .select("id, name, city, crest_url, kit_url, created_by")
+    .order("name", { ascending: true })
+    .limit(100);
+
+  if (error) throw error;
+  return (data ?? []) as Team[];
+}
+
+export async function fetchFollowingFeed(userId: string): Promise<FeedPost[]> {
+  if (!userId) return [];
+
+  const { data: followRows, error: followError } = await supabase
+    .from("follows")
+    .select("following_id")
+    .eq("follower_id", userId);
+
+  if (followError) throw followError;
+
+  const ids = (followRows ?? []).map((row) => row.following_id);
+  if (ids.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("posts")
+    .select(FEED_SELECT)
+    .in("author_id", ids)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) throw error;
+  return (data ?? []) as unknown as FeedPost[];
+}
+
+export async function fetchTeamById(teamId?: string | null): Promise<Team | null> {
+  if (!teamId) return null;
+
+  const { data, error } = await supabase
+    .from("teams")
+    .select("id, name, city, crest_url, kit_url, created_by")
+    .eq("id", teamId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data as Team | null;
+}
+
+export async function fetchUnreadNotificationsCount(userId?: string): Promise<number> {
+  if (!userId) return 0;
+
+  const { count, error } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("read", false);
+
+  if (error) return 0;
+  return count ?? 0;
+}
+
+export async function fetchFollowCounts(profileId?: string): Promise<{
+  followers: number;
+  following: number;
+}> {
+  if (!profileId) return { followers: 0, following: 0 };
+
+  const [followersRes, followingRes] = await Promise.all([
+    supabase
+      .from("follows")
+      .select("follower_id", { count: "exact", head: true })
+      .eq("following_id", profileId),
+    supabase
+      .from("follows")
+      .select("following_id", { count: "exact", head: true })
+      .eq("follower_id", profileId),
+  ]);
+
+  return {
+    followers: followersRes.count ?? 0,
+    following: followingRes.count ?? 0,
+  };
+}
+
+export function sanitizeSearchTerm(raw: string): string {
+  return raw
+    .trim()
+    .replace(/[%_(),.*]/g, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, 60);
+}
+
+export function splitLocation(location?: string | null): {
+  city: string | null;
+  state: string | null;
+} {
+  if (!location?.trim()) {
+    return { city: null, state: null };
+  }
+
+  const value = location.trim();
+  const locationMatch = value.match(/^(.*?)(?:\s*[-–—,]\s*)([A-Za-z]{2})$/);
+
+  if (locationMatch) {
+    return {
+      city: locationMatch[1].trim(),
+      state: locationMatch[2].toUpperCase(),
+    };
+  }
+
+  return { city: value, state: null };
+}
+
+const POSITION_SHORT_MAP: Record<string, string> = {
+  goleiro: "GOL",
+  zagueiro: "ZAG",
+  lateral: "LAT",
+  volante: "VOL",
+  meia: "MEI",
+  ponta: "PON",
+  atacante: "ATA",
+  fixo: "FIX",
+  ala: "ALA",
+  pivô: "PIV",
+  pivo: "PIV",
+};
+
+export function formatPositionShort(position?: string | null): string {
+  if (!position?.trim()) return "JOG";
+  const key = position.trim().toLowerCase();
+  return POSITION_SHORT_MAP[key] ?? position.trim().slice(0, 3).toUpperCase();
+}
+
+export const PLAYER_POSITIONS = [
+  "Goleiro",
+  "Zagueiro",
+  "Lateral",
+  "Volante",
+  "Meia",
+  "Ponta",
+  "Atacante",
+  "Fixo",
+  "Ala",
+  "Pivô",
+] as const;

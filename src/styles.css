@@ -4,23 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Design system definition.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
 @theme inline {
-  --font-display: "Sora", system-ui, sans-serif;
-  --font-body: "Manrope", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -48,6 +34,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -63,83 +51,56 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
-  --radius: 1rem;
-
-  /* Boleiros — verde escuro, verde vibrante, preto, branco */
-  --background: oklch(0.16 0.014 165);
-  --foreground: oklch(0.98 0.004 160);
-  --card: oklch(0.21 0.018 165);
-  --card-foreground: oklch(0.98 0.004 160);
-  --popover: oklch(0.19 0.018 165);
-  --popover-foreground: oklch(0.98 0.004 160);
-  --primary: oklch(0.78 0.196 150);
-  --primary-foreground: oklch(0.16 0.03 160);
-  --secondary: oklch(0.44 0.098 165);
-  --secondary-foreground: oklch(0.98 0.004 160);
-  --muted: oklch(0.25 0.017 165);
-  --muted-foreground: oklch(0.7 0.018 160);
-  --accent: oklch(0.3 0.045 165);
-  --accent-foreground: oklch(0.95 0.02 160);
-  --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.98 0.004 160);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.78 0.196 150);
-  --chart-1: oklch(0.78 0.196 150);
-  --chart-2: oklch(0.44 0.098 165);
-  --chart-3: oklch(0.85 0.15 95);
-  --chart-4: oklch(0.62 0.22 25);
-  --chart-5: oklch(0.7 0.018 160);
-  --sidebar: oklch(0.19 0.018 165);
-  --sidebar-foreground: oklch(0.98 0.004 160);
-  --sidebar-primary: oklch(0.78 0.196 150);
-  --sidebar-primary-foreground: oklch(0.16 0.03 160);
-  --sidebar-accent: oklch(0.25 0.017 165);
-  --sidebar-accent-foreground: oklch(0.98 0.004 160);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.78 0.196 150);
-
-  --gradient-pitch: linear-gradient(140deg, oklch(0.44 0.098 165), oklch(0.78 0.196 150));
-  --gradient-fade: linear-gradient(180deg, transparent, oklch(0.12 0.012 165 / 92%));
-  --shadow-lift: 0 18px 40px -22px oklch(0.78 0.196 150 / 45%);
-  --font-display: "Sora", system-ui, sans-serif;
-  --font-body: "Manrope", system-ui, sans-serif;
-}
-
+:root,
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --radius: 0.75rem;
+
+  /* Motion tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Boleiros — paleta editorial esportiva (carvão limpo, superfícies secas, verde campo firme) */
+  --background: oklch(0.115 0.004 160);
+  --foreground: oklch(0.975 0.003 160);
+  --card: oklch(0.155 0.005 160);
+  --card-foreground: oklch(0.975 0.003 160);
+  --popover: oklch(0.15 0.006 160);
+  --popover-foreground: oklch(0.975 0.003 160);
+  --primary: oklch(0.76 0.175 150);
+  --primary-foreground: oklch(0.12 0.025 155);
+  --secondary: oklch(0.24 0.012 160);
+  --secondary-foreground: oklch(0.96 0.003 160);
+  --muted: oklch(0.2 0.006 160);
+  --muted-foreground: oklch(0.66 0.008 160);
+  --accent: oklch(0.22 0.012 160);
+  --accent-foreground: oklch(0.97 0.004 160);
+  --destructive: oklch(0.62 0.21 25);
+  --destructive-foreground: oklch(0.98 0.004 160);
+  --gold: oklch(0.83 0.15 84);
+  --gold-foreground: oklch(0.18 0.04 80);
+  --border: oklch(1 0 0 / 8.5%);
+  --input: oklch(1 0 0 / 11%);
+  --ring: oklch(0.76 0.175 150);
+  --chart-1: oklch(0.76 0.175 150);
+  --chart-2: oklch(0.5 0.1 160);
+  --chart-3: oklch(0.83 0.15 84);
+  --chart-4: oklch(0.62 0.21 25);
+  --chart-5: oklch(0.66 0.008 160);
+  --sidebar: oklch(0.105 0.004 160);
+  --sidebar-foreground: oklch(0.975 0.003 160);
+  --sidebar-primary: oklch(0.76 0.175 150);
+  --sidebar-primary-foreground: oklch(0.12 0.025 155);
+  --sidebar-accent: oklch(0.185 0.006 160);
+  --sidebar-accent-foreground: oklch(0.975 0.003 160);
+  --sidebar-border: oklch(1 0 0 / 7.5%);
+  --sidebar-ring: oklch(0.76 0.175 150);
+
+  --gradient-pitch: linear-gradient(180deg, oklch(0.78 0.175 150), oklch(0.71 0.17 152));
+  --gradient-fade: linear-gradient(180deg, transparent, oklch(0.11 0.004 160 / 96%));
+  --shadow-lift: 0 10px 28px -12px oklch(0 0 0 / 60%);
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 @layer base {
@@ -147,12 +108,31 @@
     border-color: var(--color-border);
   }
 
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    scrollbar-color: oklch(0.32 0.01 160) transparent;
+    scrollbar-width: thin;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: oklch(0.76 0.175 150 / 28%);
+    color: oklch(0.99 0.003 160);
+  }
+
+  a {
+    text-underline-offset: 4px;
   }
 
   h1,
@@ -160,7 +140,194 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+/* ===========================
+   Keyframes (Compositor-only)
+   =========================== */
+@keyframes boleiros-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes boleiros-rise-lead {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes boleiros-rise-support {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes boleiros-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes boleiros-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes boleiros-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes boleiros-like-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.animate-lead {
+  animation: boleiros-rise-lead 480ms var(--ease-out) var(--delay, 0ms) both;
+}
+
+.animate-support {
+  animation: boleiros-rise-support 400ms var(--ease-out) var(--delay, 0ms) both;
+}
+
+.animate-decor {
+  animation: boleiros-fade 320ms var(--ease-out) var(--delay, 0ms) both;
+}
+
+.animate-stagger-item {
+  animation: boleiros-item-enter 240ms var(--ease-out) var(--delay, 0ms) both;
+}
+
+.animate-sheet-up {
+  transform-origin: bottom center;
+  animation: boleiros-sheet-up 260ms var(--ease-drawer) both;
+}
+
+.animate-backdrop-in {
+  animation: boleiros-fade 180ms var(--ease-out) both;
+}
+
+.animate-popover-in {
+  transform-origin: top right;
+  animation: boleiros-popover-in 150ms var(--ease-out) both;
+}
+
+.animate-like-ring {
+  animation: boleiros-like-ring 320ms var(--ease-out) forwards;
+}
+
+/* Micro-interação silenciosa de cards (hover gated para ponteiro fino) */
+.card-interactive {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.card-interactive:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: oklch(1 0 0 / 18%);
+  }
+}
+
+/* Foto zoom silencioso dentro do frame (regra 5 tasteskill) */
+.photo-zoom {
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .photo-zoom {
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lead,
+  .animate-support,
+  .animate-decor,
+  .animate-stagger-item,
+  .animate-sheet-up,
+  .animate-popover-in {
+    animation-name: boleiros-fade;
+    animation-duration: 160ms;
+    animation-delay: 0ms;
+  }
+
+  .animate-like-ring {
+    animation: none;
+    opacity: 0;
+  }
+
+  .card-interactive:hover,
+  .card-interactive:active,
+  .group:hover .photo-zoom {
+    transform: none;
   }
 }
 
@@ -174,6 +341,10 @@
 
 @utility shadow-lift {
   box-shadow: var(--shadow-lift);
+}
+
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @utility no-scrollbar {

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedDisponibilidadeRouteImport } from './routes/_authenticated/disponibilidade'
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
@@ -23,6 +24,7 @@ import { Route as TimeTeamIdRouteImport } from './routes/time.$teamId'
 import { Route as AuthenticatedJogoJogoIdRouteImport } from './routes/_authenticated/jogo.$jogoId'
 import { Route as AuthenticatedJogoNovoRouteImport } from './routes/_authenticated/jogo.novo'
 import { Route as AuthenticatedPartidaNovaRouteImport } from './routes/_authenticated/partida.nova'
+import { Route as AuthenticatedTimeNovoRouteImport } from './routes/_authenticated/time.novo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,6 +43,11 @@ const AuthRoute = AuthRouteImport.update({
 const BuscarRoute = BuscarRouteImport.update({
   id: '/buscar',
   path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -96,11 +103,17 @@ const AuthenticatedPartidaNovaRoute =
     path: '/partida/nova',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTimeNovoRoute = AuthenticatedTimeNovoRouteImport.update({
+  id: '/time/novo',
+  path: '/time/novo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -111,11 +124,13 @@ export interface FileRoutesByFullPath {
   '/jogo/$jogoId': typeof AuthenticatedJogoJogoIdRoute
   '/jogo/novo': typeof AuthenticatedJogoNovoRoute
   '/partida/nova': typeof AuthenticatedPartidaNovaRoute
+  '/time/novo': typeof AuthenticatedTimeNovoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -126,6 +141,7 @@ export interface FileRoutesByTo {
   '/jogo/$jogoId': typeof AuthenticatedJogoJogoIdRoute
   '/jogo/novo': typeof AuthenticatedJogoNovoRoute
   '/partida/nova': typeof AuthenticatedPartidaNovaRoute
+  '/time/novo': typeof AuthenticatedTimeNovoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,6 +149,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/buscar': typeof BuscarRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -143,6 +160,7 @@ export interface FileRoutesById {
   '/_authenticated/jogo/$jogoId': typeof AuthenticatedJogoJogoIdRoute
   '/_authenticated/jogo/novo': typeof AuthenticatedJogoNovoRoute
   '/_authenticated/partida/nova': typeof AuthenticatedPartidaNovaRoute
+  '/_authenticated/time/novo': typeof AuthenticatedTimeNovoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,6 +168,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/buscar'
+    | '/redefinir-senha'
     | '/sitemap.xml'
     | '/disponibilidade'
     | '/notificacoes'
@@ -160,11 +179,13 @@ export interface FileRouteTypes {
     | '/jogo/$jogoId'
     | '/jogo/novo'
     | '/partida/nova'
+    | '/time/novo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/buscar'
+    | '/redefinir-senha'
     | '/sitemap.xml'
     | '/disponibilidade'
     | '/notificacoes'
@@ -175,12 +196,14 @@ export interface FileRouteTypes {
     | '/jogo/$jogoId'
     | '/jogo/novo'
     | '/partida/nova'
+    | '/time/novo'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/buscar'
+    | '/redefinir-senha'
     | '/sitemap.xml'
     | '/_authenticated/disponibilidade'
     | '/_authenticated/notificacoes'
@@ -191,6 +214,7 @@ export interface FileRouteTypes {
     | '/_authenticated/jogo/$jogoId'
     | '/_authenticated/jogo/novo'
     | '/_authenticated/partida/nova'
+    | '/_authenticated/time/novo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -198,6 +222,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BuscarRoute: typeof BuscarRoute
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   JogadorUsernameRoute: typeof JogadorUsernameRoute
   TimeTeamIdRoute: typeof TimeTeamIdRoute
@@ -231,6 +256,13 @@ declare module '@tanstack/react-router' {
       path: '/buscar'
       fullPath: '/buscar'
       preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -303,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPartidaNovaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/time/novo': {
+      id: '/_authenticated/time/novo'
+      path: '/time/novo'
+      fullPath: '/time/novo'
+      preLoaderRoute: typeof AuthenticatedTimeNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -314,6 +353,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedJogoJogoIdRoute: typeof AuthenticatedJogoJogoIdRoute
   AuthenticatedJogoNovoRoute: typeof AuthenticatedJogoNovoRoute
   AuthenticatedPartidaNovaRoute: typeof AuthenticatedPartidaNovaRoute
+  AuthenticatedTimeNovoRoute: typeof AuthenticatedTimeNovoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -324,6 +364,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedJogoJogoIdRoute: AuthenticatedJogoJogoIdRoute,
   AuthenticatedJogoNovoRoute: AuthenticatedJogoNovoRoute,
   AuthenticatedPartidaNovaRoute: AuthenticatedPartidaNovaRoute,
+  AuthenticatedTimeNovoRoute: AuthenticatedTimeNovoRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -334,6 +375,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BuscarRoute: BuscarRoute,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   JogadorUsernameRoute: JogadorUsernameRoute,
   TimeTeamIdRoute: TimeTeamIdRoute,

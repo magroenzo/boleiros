@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Camera,
   Film,
@@ -17,17 +17,17 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { fetchProfileById } from "@/lib/db";
-import { uploadMedia } from "@/lib/media";
+import { MAX_MEDIA_BYTES, uploadMedia, validateMediaFile } from "@/lib/media";
 
 export const Route = createFileRoute("/_authenticated/publicar")({
   head: () => ({
     meta: [
-      { title: "Publicar no Boleiros" },
+      { title: "Publicar lance — Boleiros" },
       {
         name: "description",
         content: "Publique fotos, vídeos e lances das suas partidas.",
       },
-      { property: "og:title", content: "Publicar no Boleiros" },
+      { property: "og:title", content: "Publicar lance — Boleiros" },
       {
         property: "og:description",
         content: "Publique fotos, vídeos e lances das suas partidas.",
@@ -38,11 +38,11 @@ export const Route = createFileRoute("/_authenticated/publicar")({
 });
 
 const MAX_CAPTION_LENGTH = 500;
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 function PublicarPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [caption, setCaption] = useState("");
@@ -77,7 +77,10 @@ function PublicarPage() {
       let mediaType = "text";
 
       if (file) {
-        mediaPath = await uploadMedia(user.id, file);
+        mediaPath = await uploadMedia(user.id, file, {
+          allowVideo: true,
+          maxBytes: MAX_MEDIA_BYTES,
+        });
         mediaType = file.type.startsWith("video/") ? "video" : "image";
       }
 
@@ -89,16 +92,13 @@ function PublicarPage() {
         city: profile.data?.city ?? null,
       });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
     },
-
-    onSuccess: () => {
-      toast.success("Publicação feita com sucesso! ⚽");
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ["posts"] });
+      toast.success("Publicação enviada para o feed!");
       void navigate({ to: "/" });
     },
-
     onError: (error: Error) => {
       toast.error(error.message || "Não foi possível publicar.");
     },
@@ -106,45 +106,30 @@ function PublicarPage() {
 
   function onPick(event: React.ChangeEvent<HTMLInputElement>) {
     const selectedFile = event.target.files?.[0];
+    if (!selectedFile) return;
 
-    if (!selectedFile) {
-      return;
-    }
+    const check = validateMediaFile(selectedFile, {
+      allowVideo: true,
+      maxBytes: MAX_MEDIA_BYTES,
+    });
 
-    const isImage = selectedFile.type.startsWith("image/");
-    const isVideo = selectedFile.type.startsWith("video/");
-
-    if (!isImage && !isVideo) {
-      toast.error("Escolha uma imagem ou um vídeo.");
+    if (!check.ok) {
+      toast.error(check.error);
       event.target.value = "";
       return;
     }
 
-    if (selectedFile.size > MAX_FILE_SIZE) {
-      toast.error("O arquivo deve ter no máximo 50 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
+    if (preview) URL.revokeObjectURL(preview);
 
     setFile(selectedFile);
     setPreview(URL.createObjectURL(selectedFile));
   }
 
   function removeFile() {
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
-
+    if (preview) URL.revokeObjectURL(preview);
     setFile(null);
     setPreview(null);
-
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
+    if (inputRef.current) inputRef.current.value = "";
   }
 
   const canPublish =
@@ -153,21 +138,20 @@ function PublicarPage() {
     !publish.isPending;
 
   return (
-    <AppShell title="Nova publicação">
-      <main className="mx-auto w-full max-w-2xl space-y-5 p-4 pb-28">
+    <AppShell title="Publicar lance">
+      <div className="space-y-5 p-4">
         <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
           <div className="flex items-center gap-3 border-b border-border p-4">
-            <div className="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/12 text-primary">
               <Camera className="h-5 w-5" />
             </div>
 
             <div>
-              <h1 className="font-semibold text-foreground">
+              <h2 className="font-display text-base font-extrabold text-foreground">
                 Compartilhe seu futebol
-              </h1>
-
-              <p className="text-sm text-muted-foreground">
-                Mostre gols, defesas, dribles e momentos da partida.
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Mostre gols, defesas, dribles e bastidores do jogo.
               </p>
             </div>
           </div>
@@ -195,7 +179,7 @@ function PublicarPage() {
                   onClick={removeFile}
                   disabled={publish.isPending}
                   aria-label="Remover arquivo"
-                  className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white backdrop-blur transition hover:bg-destructive disabled:cursor-not-allowed disabled:opacity-50"
+                  className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white backdrop-blur transition hover:bg-destructive disabled:opacity-50"
                 >
                   <Trash2 className="h-5 w-5" />
                 </button>
@@ -205,29 +189,28 @@ function PublicarPage() {
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={publish.isPending}
-                className="group grid aspect-[4/3] w-full place-items-center rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-6 text-center transition hover:border-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+                className="group grid aspect-[4/3] w-full place-items-center rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-6 text-center transition hover:border-primary hover:bg-primary/10 disabled:opacity-50"
               >
                 <span className="flex flex-col items-center">
-                  <span className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition group-hover:scale-105">
-                    <UploadCloud className="h-8 w-8" />
+                  <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl gradient-pitch text-primary-foreground shadow-lift transition group-hover:scale-105">
+                    <UploadCloud className="h-7 w-7" />
                   </span>
 
-                  <strong className="text-base text-foreground">
+                  <strong className="font-display text-base font-extrabold text-foreground">
                     Escolher foto ou vídeo
                   </strong>
 
-                  <span className="mt-1 text-sm text-muted-foreground">
-                    Toque para selecionar um arquivo de até 50 MB
+                  <span className="mt-1 text-xs text-muted-foreground">
+                    JPG, PNG, WebP, MP4 ou MOV até 50 MB
                   </span>
 
-                  <span className="mt-4 flex items-center gap-4 text-muted-foreground">
+                  <span className="mt-4 flex items-center gap-4 text-xs font-semibold text-muted-foreground">
                     <span className="flex items-center gap-1.5">
-                      <ImagePlus className="h-4 w-4" />
+                      <ImagePlus className="h-4 w-4 text-primary" />
                       Foto
                     </span>
-
                     <span className="flex items-center gap-1.5">
-                      <Film className="h-4 w-4" />
+                      <Film className="h-4 w-4 text-primary" />
                       Vídeo
                     </span>
                   </span>
@@ -238,7 +221,7 @@ function PublicarPage() {
             <input
               ref={inputRef}
               type="file"
-              accept="image/*,video/*"
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
               className="hidden"
               onChange={onPick}
             />
@@ -249,13 +232,13 @@ function PublicarPage() {
           <div className="mb-3 flex items-center justify-between">
             <label
               htmlFor="caption"
-              className="text-sm font-semibold text-foreground"
+              className="font-display text-xs font-extrabold uppercase tracking-wider text-muted-foreground"
             >
               Legenda
             </label>
 
             <span
-              className={`text-xs ${
+              className={`text-xs font-semibold tabular-nums ${
                 caption.length > MAX_CAPTION_LENGTH
                   ? "text-destructive"
                   : "text-muted-foreground"
@@ -269,32 +252,30 @@ function PublicarPage() {
             id="caption"
             value={caption}
             onChange={(event) => setCaption(event.target.value)}
-            rows={5}
+            rows={4}
             maxLength={MAX_CAPTION_LENGTH + 1}
             disabled={publish.isPending}
-            placeholder="Conte como foi o lance, marque seus amigos ou descreva a partida..."
-            className="w-full resize-none rounded-2xl border border-border bg-background p-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60"
+            placeholder="Conte como foi o lance, marque seu time ou descreva a partida..."
+            className="w-full resize-none rounded-2xl border border-border bg-background p-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
           />
 
           {caption.length > MAX_CAPTION_LENGTH && (
             <p className="mt-2 text-xs text-destructive">
-              A legenda deve ter no máximo {MAX_CAPTION_LENGTH} caracteres.
+              A legenda pode ter no máximo {MAX_CAPTION_LENGTH} caracteres.
             </p>
           )}
         </section>
 
         {profile.data?.city && (
-          <section className="flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm">
-            <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
-              <MapPin className="h-5 w-5" />
+          <section className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary/12 text-primary">
+              <MapPin className="h-4 w-4" />
             </div>
-
             <div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] font-semibold text-muted-foreground">
                 Localização da publicação
               </p>
-
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-sm font-bold text-foreground">
                 {profile.data.city}
               </p>
             </div>
@@ -321,7 +302,7 @@ function PublicarPage() {
             </>
           )}
         </Button>
-      </main>
+      </div>
     </AppShell>
   );
 }
